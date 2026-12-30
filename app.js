@@ -96,8 +96,8 @@ function openSheet(name) {
   sheet.hidden = false;
   // Persiapan khusus
   if (name === 'login') renderLoginList();
-  if (name === 'register') { $('#regForm').reset(); $('#regErr').hidden = true; $('#regNo').value = genAccNo() || ''; }
-  if (name === 'transfer') { $('#trfForm').reset(); $('#trfErr').hidden = true; setTrfMode('in'); }
+  if (name === 'register') { $('#regForm').reset(); $('#regErr').hidden = true; $('#regNo').value = genAccNo() || ''; resetRegPhoto(); }
+  if (name === 'transfer') { $('#trfForm').reset(); $('#trfErr').hidden = true; setTrfMode('in'); $('#trfForm').from.value = 'MBB CT- '; }
   if (name === 'notifs') renderNotifs();
 }
 function closeSheets() { $$('.sheet').forEach(s => s.hidden = true); }
@@ -109,6 +109,9 @@ function renderHero() {
   const name = u ? u.name : 'Pengguna Demo';
   const hidden = state.hidden;
   $('[data-bind=name]').textContent = name;
+  const avImg = $('#avatarImg'), avIco = $('#avatarIco');
+  if (u && u.photo) { avImg.src = u.photo; avImg.hidden = false; avIco.hidden = true; }
+  else { avImg.hidden = true; avImg.removeAttribute('src'); avIco.hidden = false; }
   $('#heroTitle').textContent = u ? 'Savings Account-i' : 'Account';
   $('#heroNo').textContent = !u || hidden ? '**** **** ****' : u.no;
   $('#heroBalance').textContent = !u || hidden || !snap ? 'RM ****' : rm(snap.balance);
@@ -191,7 +194,7 @@ function renderLoginList() {
   $('#loginEmpty').hidden = list.length > 0;
   $('#loginList').innerHTML = list.map(a => `
     <button data-login="${esc(a.no)}">
-      <span class="ava">${esc(a.name.slice(0, 1).toUpperCase())}</span>
+      <span class="ava">${a.photo ? `<img src="${a.photo}" alt="">` : esc(a.name.slice(0, 1).toUpperCase())}</span>
       <span><b>${esc(a.name)}</b><span class="no">${esc(a.no)} · ${rm(a.balance)}</span></span>
     </button>`).join('');
 }
@@ -429,6 +432,51 @@ $('#eyeBtn').addEventListener('click', () => {
   renderHero();
 });
 
+/* Gambar profil: kecilkan & potong segi empat sama supaya muat localStorage */
+let pendingPhoto = null;
+function resizePhoto(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        const out = 256;
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2, sy = (img.height - side) / 2;
+        const c = document.createElement('canvas');
+        c.width = c.height = out;
+        c.getContext('2d').drawImage(img, sx, sy, side, side, 0, 0, out, out);
+        resolve(c.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function resetRegPhoto() {
+  pendingPhoto = null;
+  $('#regPhotoAva').innerHTML = '<svg class="ico"><use href="#i-user"/></svg>';
+}
+$('#regPhoto').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    pendingPhoto = await resizePhoto(file);
+    $('#regPhotoAva').innerHTML = `<img src="${pendingPhoto}" alt="">`;
+  } catch { toast('Gambar tak dapat dibaca'); }
+});
+
+/* Transfer: butang isi "MBB CT-" automatik */
+$('#trfMbb').addEventListener('click', () => {
+  const f = $('#trfForm').from;
+  const rest = f.value.replace(/^MBB CT-\s*/i, '').trim();
+  f.value = 'MBB CT- ' + rest;
+  f.focus();
+  f.setSelectionRange(f.value.length, f.value.length);
+});
+
 /* Register */
 $('#regGen').addEventListener('click', () => { $('#regNo').value = genAccNo() || ''; $('#regErr').hidden = true; });
 $('#regForm').addEventListener('submit', e => {
@@ -440,7 +488,7 @@ $('#regForm').addEventListener('submit', e => {
   if (!name) { err.textContent = 'Sila isi nama.'; err.hidden = false; return; }
   if (!no) { err.textContent = 'Nombor tak sah. Guna 12 digit yang bermula 16 atau 53.'; err.hidden = false; return; }
   if (db.accounts[no]) { err.textContent = 'Nombor ini dah digunakan. Jana semula.'; err.hidden = false; return; }
-  db.accounts[no] = { name, no, balance: 0, tx: [], notifs: [] };
+  db.accounts[no] = { name, no, balance: 0, tx: [], notifs: [], photo: pendingPhoto || null };
   db.session = no;
   save();
   takeSnapshot();

@@ -1,9 +1,9 @@
 /* ---------- Token reka bentuk ---------- */
 :root {
-  --brand: #f8c23c;        /* kuning emas hero + aksen ikon */
+  --brand: #ffc30e;        /* kuning emas pekat hero (sampel sebenar Maybank) + aksen ikon */
   --gold: #ffcb05;         /* kuning terang: Scan, tab aktif, syiling */
   --brand-soft: #fdf1d1;   /* latar ikon Featured (kuning pucat) */
-  --hero-light: #fbe3a4;   /* lembut hero ke bawah */
+  --hero-light: #ffe088;   /* krim keemasan di bawah hero (sampel sebenar) */
   --ink: #15171c;
   --muted: #85858c;
   --bg: #f0eff5;
@@ -82,17 +82,17 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
 .icon-btn .ico { width: 24px; height: 24px; }
 
 /* ---------- Home: hero ---------- */
-.hero { position: relative; height: calc(var(--top) + 261px); padding: calc(var(--top) + 12px) var(--gutter) 0; }
-.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hg-a { stop-color: var(--brand); }
-.hg-b { stop-color: var(--hero-light); }
-.hero > :not(.hero-bg) { position: relative; }
+/* Latar hero = gambar asal Maybank; gambar tetapkan tinggi, kandungan jadi lapisan atas */
+.hero { position: relative; }
+.hero-bg { display: block; width: 100%; height: auto; }
+.hero-fg { position: absolute; inset: 0; padding: calc(var(--top) + 12px) var(--gutter) 0; }
 
 .hello { display: flex; align-items: center; height: 40px; }
 .hello p { flex: 1; margin-left: 24px; font-size: 13px; line-height: 17px; }
 .hello strong { display: block; font-size: 15.500px; font-weight: 600; }
 .avatar { position: relative; width: 37px; height: 37px; border-radius: 50%; border: 2px solid #fff; background: linear-gradient(#cfe0ff, #9dbdf5); color: #4a6db0; display: grid; place-items: center; }
 .avatar > .ico { width: 28px; height: 28px; }
+.avatar-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .gear { position: absolute; right: -15px; bottom: -5px; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--ink); display: grid; place-items: center; }
 .gear .ico { width: 17px; height: 17px; }
 .auth { margin-left: 22px; min-width: 40px; font-size: 11.500px; display: grid; justify-items: center; gap: 2px; }
@@ -219,7 +219,8 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
   /* Isi penuh skrin sebenar termasuk kawasan selamat atas & bawah */
   .phone { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
   /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu, kekalkan latar sahaja */
-  .statusbar { padding: 0; }
+  /* Status bar lut sinar penuh (ikut app Maybank): jangan papar jalur warna masa scroll */
+  .statusbar, .statusbar.solid, .statusbar.solid.on-home { padding: 0; background: transparent; }
   .statusbar > * { display: none; }
   .home-indicator { display: none; }
   .select { flex: 1; margin-right: 24px; }
@@ -269,6 +270,14 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
 .form label { display: grid; gap: 6px; font-size: 12.500px; font-weight: 600; color: var(--ink); }
 .form input { height: 46px; padding: 0 14px; border: 1px solid #cfcfd6; border-radius: 10px; font-size: 14px; background: #fff; color: var(--ink); font-weight: 500; }
 .form input:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
+/* Picker gambar profil (borang daftar) */
+.photo-pick { grid-template-columns: 64px 1fr; align-items: center; gap: 14px; cursor: pointer; }
+.photo-ava { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--brand-soft); color: #7a5a00; display: grid; place-items: center; border: 2px solid var(--line); }
+.photo-ava .ico { width: 32px; height: 32px; }
+.photo-ava img { width: 100%; height: 100%; object-fit: cover; }
+.photo-txt { font-size: 13.500px; font-weight: 600; color: var(--link); display: grid; gap: 2px; }
+.photo-txt small { font-weight: 500; color: var(--muted); font-size: 11px; }
+
 .no-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .no-row.two { grid-template-columns: 1fr auto auto; }
 .no-row input { min-width: 0; }
@@ -287,7 +296,8 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
 /* ---------- Senarai login ---------- */
 .login-list { display: grid; gap: 10px; margin-bottom: 16px; }
 .login-list button { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; width: 100%; }
-.login-list .ava { width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: #7a5a00; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+.login-list .ava { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; background: var(--brand-soft); color: #7a5a00; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+.login-list .ava img { width: 100%; height: 100%; object-fit: cover; }
 .login-list b { display: block; font-weight: 600; font-size: 14px; }
 .login-list .no { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; }
 
