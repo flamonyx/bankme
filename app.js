@@ -11,6 +11,31 @@ if (!db || !db.accounts) db = { accounts: {}, session: null, pending: [] };
 db.pending ??= [];   // transfer berjadual yang belum tiba masa
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
 
+/* ---------- Pelayan (Cloudflare D1 + Functions) ----------
+   Kalau database disambung, akaun dikongsi merentas telefon.
+   Kalau tak (belum setup / luar talian), app guna localStorage macam biasa. */
+const API = '/api';
+let SERVER = false;
+async function pullState() {
+  try {
+    const r = await fetch(API + '/state', { cache: 'no-store' });
+    if (!r.ok) throw new Error('no');
+    const data = await r.json();
+    if (!data || typeof data.accounts !== 'object') throw new Error('bad');
+    db.accounts = data.accounts;   // pelayan ialah sumber rasmi
+    SERVER = true;
+    save();                        // simpan cache tempatan juga
+    return true;
+  } catch { SERVER = false; return false; }
+}
+async function postJSON(path, body) {
+  const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (!r.ok) throw new Error(data.error || 'Ralat pelayan');
+  return data;
+}
+
 /* ---------- Pembantu ---------- */
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
@@ -312,13 +337,17 @@ function scheduleTransfer(data, delaySec) {
 function armJob(job) {
   setTimeout(() => fireJob(job.id), Math.max(0, job.fireAt - Date.now()));
 }
-function fireJob(id) {
+async function fireJob(id) {
   const i = db.pending.findIndex(j => j.id === id);
   if (i < 0) return;                       // dah dibatalkan atau dah jalan
   const [job] = db.pending.splice(i, 1);
   const err = doTransfer(job.data);        // doTransfer sendiri panggil save()
   save();
   if (err) { toast('Transfer berjadual gagal: ' + err); return; }
+  if (SERVER) {
+    try { await postJSON('/transfer', job.data); } catch (e) { toast('Transfer pelayan gagal: ' + e.message); }
+    await pullState();
+  }
   refreshAll();
   // Banner hanya kalau penerima ialah akaun yang sedang log masuk — macam telefon sebenar
   const u = current();
@@ -479,7 +508,7 @@ $('#trfMbb').addEventListener('click', () => {
 
 /* Register */
 $('#regGen').addEventListener('click', () => { $('#regNo').value = genAccNo() || ''; $('#regErr').hidden = true; });
-$('#regForm').addEventListener('submit', e => {
+$('#regForm').addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
   const name = String(fd.get('name') || '').trim();
@@ -488,9 +517,15 @@ $('#regForm').addEventListener('submit', e => {
   if (!name) { err.textContent = 'Sila isi nama.'; err.hidden = false; return; }
   if (!no) { err.textContent = 'Nombor tak sah. Guna 12 digit yang bermula 16 atau 53.'; err.hidden = false; return; }
   if (db.accounts[no]) { err.textContent = 'Nombor ini dah digunakan. Jana semula.'; err.hidden = false; return; }
-  db.accounts[no] = { name, no, balance: 0, tx: [], notifs: [], photo: pendingPhoto || null };
+  const photo = pendingPhoto || null;
+  db.accounts[no] = { name, no, balance: 0, tx: [], notifs: [], photo };   // optimistik
   db.session = no;
   save();
+  if (SERVER) {
+    try { await postJSON('/register', { name, no, photo }); }
+    catch (e2) { err.textContent = e2.message; err.hidden = false; await pullState(); refreshAll(); return; }
+    await pullState();
+  }
   takeSnapshot();
   closeSheets();
   refreshAll();

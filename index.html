@@ -14,6 +14,23 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script>
+    /* iOS (Add to Home Screen): viewport dikira pendek setinggi status bar, jadi tab bar
+       terapung dengan ruang kosong di bawah. Ukur skrin sebenar dan isi penuh.
+       Android & pelayar biasa tak terjejas (navigator.standalone hanya wujud di iOS). */
+    (function () {
+      if (navigator.standalone !== true) return;
+      var root = document.documentElement;
+      function fit() {
+        var land = innerWidth > innerHeight;
+        var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+        root.style.setProperty('--app-h', Math.max(full, innerHeight) + 'px');
+      }
+      fit();
+      addEventListener('resize', fit);
+      addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+    })();
+  </script>
 </head>
 <body>
 

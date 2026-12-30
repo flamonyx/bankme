@@ -226,7 +226,8 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
   }
   html, body { background: var(--bar); overscroll-behavior: none; }   /* kalau ada ruang, ia gelap bukan putih */
   /* Isi penuh skrin sebenar termasuk kawasan selamat atas & bawah */
-  .phone { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
+  /* --app-h diset oleh skrip dalam <head> bila dilancar dari Home Screen iPhone */
+  .phone { position: fixed; top: 0; left: 0; right: 0; width: auto; height: var(--app-h, 100%); border-radius: 0; box-shadow: none; }
   /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu, kekalkan latar sahaja */
   /* Status bar lut sinar penuh (ikut app Maybank): jangan papar jalur warna masa scroll */
   .statusbar, .statusbar.solid, .statusbar.solid.on-home { padding: 0; background: transparent; }
