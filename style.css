@@ -211,9 +211,13 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
 
 /* Pada telefon sebenar: penuh skrin, tanpa bingkai */
 @media (max-width: 480px) {
-  :root { --top: env(safe-area-inset-top, 0px); }
-  html, body { background: var(--bg); overscroll-behavior: none; }
-  .phone { width: 100%; height: 100dvh; border-radius: 0; box-shadow: none; }
+  :root {
+    --top: env(safe-area-inset-top, 0px);
+    --bar-h: calc(64px + env(safe-area-inset-bottom, 0px));   /* ikon + kawasan home indicator */
+  }
+  html, body { background: var(--bar); overscroll-behavior: none; }   /* kalau ada ruang, ia gelap bukan putih */
+  /* Isi penuh skrin sebenar termasuk kawasan selamat atas & bawah */
+  .phone { position: fixed; inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
   /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu, kekalkan latar sahaja */
   .statusbar { padding: 0; }
   .statusbar > * { display: none; }
