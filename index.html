@@ -2,13 +2,13 @@
 <html lang="ms">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Maybank2u</title>
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#f8c23c">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Maybank2u">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="icon" type="image/png" href="logo.png">
@@ -236,8 +236,12 @@
           <button type="button" role="tab" data-mode="in" aria-selected="true">Terima duit</button>
           <button type="button" role="tab" data-mode="out" aria-selected="false">Hantar duit</button>
         </div>
-        <label>Ke nombor akaun<input name="to" required inputmode="numeric" placeholder="1644 7244 1975"></label>
-        <label id="trfFromLabel">Dari (nama pengirim)<input name="from" placeholder="MBB CT- CONTOH PENGIRIM"></label>
+        <label>Ke nombor akaun
+          <div class="no-row two"><input name="to" required inputmode="numeric" placeholder="1644 7244 1975"><button type="button" class="btn secondary sm" id="trfSelf">Akaun saya</button><button type="button" class="btn secondary sm" data-paste="to">Paste</button></div>
+        </label>
+        <label id="trfFromLabel">Dari (nama pengirim)
+          <div class="no-row"><input name="from" placeholder="MBB CT- CONTOH PENGIRIM"><button type="button" class="btn secondary sm" data-paste="from">Paste</button></div>
+        </label>
         <label>Rujukan<input name="ref" required placeholder="Payment / Fund Transfer"></label>
         <label>Jumlah (RM)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="0.00"></label>
         <label>Hantar selepas (saat)<input name="delay" type="number" min="0" step="1" value="0" placeholder="0"></label>

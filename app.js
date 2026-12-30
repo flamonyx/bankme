@@ -230,6 +230,7 @@ function setTrfMode(mode) {
   const hantar = mode === 'out';
   $('#trfFromLabel').hidden = hantar;             // "Dari" cuma untuk Terima
   $('#trfForm').from.required = !hantar;
+  $('#trfSelf').hidden = hantar;                  // hantar ke diri sendiri tak dibenarkan
   $('#trfSubmit').textContent = hantar ? 'Hantar duit' : 'Terima duit';
   $('#trfHint').textContent = hantar
     ? 'Hantar: ditolak dari baki anda. Jika penerima berdaftar, baki dia bertambah.'
@@ -573,6 +574,36 @@ takeSnapshot();
 refreshAll();
 show('home');
 restorePending();   // sambung semula timer yang belum sampai masa
+
+/* ---------- Transfer: isi akaun sendiri & paste ---------- */
+$('#trfSelf').addEventListener('click', () => {
+  const u = current();
+  if (!u) return toast('Log masuk dulu');
+  $('#trfForm').to.value = u.no;
+});
+$$('[data-paste]').forEach(b => b.addEventListener('click', async () => {
+  const input = $('#trfForm')[b.dataset.paste];
+  try {
+    const text = (await navigator.clipboard.readText()).trim();
+    if (!text) return toast('Clipboard kosong');
+    input.value = text;
+  } catch {
+    input.focus();
+    toast('Tekan lama dalam kotak, kemudian pilih Paste');
+  }
+}));
+
+/* ---------- Sekat zoom (iOS abaikan user-scalable=no dalam Safari) ---------- */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t =>
+  document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  // Ketuk dua kali pantas: halang zoom tanpa sekat klik pertama
+  if (now - lastTouchEnd < 300 && !e.target.closest('input, textarea, select')) e.preventDefault();
+  lastTouchEnd = now;
+}, { passive: false });
 
 /* ---------- Jam status bar ---------- */
 (function clock() {
