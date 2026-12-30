@@ -12,9 +12,7 @@
   <meta name="apple-mobile-web-app-title" content="Maybank2u">
   <link rel="apple-touch-icon" href="logo.png">
   <link rel="icon" type="image/png" href="logo.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap">
+  <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -131,6 +129,44 @@
 
     <div class="section-head"><h2>Featured</h2></div>
     <div class="grid featured" id="featured"></div>
+
+    <!-- Banner promosi -->
+    <div class="hscroll promo-row">
+      <article class="promo-card">
+        <b>Apply, Spend &amp; Win</b>
+        <p>Pulangan tunai sehingga 5% dengan Cashback Platinum Card.</p>
+        <button class="pill" data-soon="Promosi kad">Learn More</button>
+      </article>
+      <article class="promo-card pink">
+        <b>Setiap sumbangan kecil beri kesan besar</b>
+        <p>Sumbang ke tabung amal pilihan anda hari ini.</p>
+        <button class="pill" data-soon="Sumbangan">Donate Now</button>
+      </article>
+    </div>
+    <div class="dots blue"><i class="on"></i><i></i></div>
+
+    <!-- Tabung -->
+    <div class="section-head"><h2>Tabung</h2><button class="link sm" data-soon="Semua tabung">View All</button></div>
+    <div class="hscroll card-row" id="tabungRow"></div>
+
+    <!-- Ringkasan perbelanjaan -->
+    <div class="section-head"><h2>Spending Summary</h2><button class="link sm" data-go="transactions">View All</button></div>
+    <div class="pad"><div class="sum-card" id="spendCard"></div></div>
+
+    <!-- Deals -->
+    <div class="section-head"><h2>Deals For You</h2><button class="link sm" data-soon="Semua tawaran">View All</button></div>
+    <div class="hscroll card-row">
+      <article class="deal-card"><span class="deal-img a"></span><p>Mulakan pelaburan anda dengan ganjaran tambahan</p></article>
+      <article class="deal-card"><span class="deal-img b"></span><p>RM15 OFF penghantaran makanan untuk pemegang kad</p></article>
+      <article class="deal-card"><span class="deal-img c"></span><p>Diskaun eksklusif pakej perjalanan musim cuti</p></article>
+    </div>
+
+    <!-- Task It -->
+    <div class="pad"><article class="task-card">
+      <b>Task It</b>
+      <p>Berikan tugasan kepada orang tersayang dan beri ganjaran apabila selesai.</p>
+      <button class="pill" data-soon="Task It">Assign Task</button>
+    </article></div>
   </section>
 
   <!-- SKRIN 2: Senarai akaun -->

@@ -552,6 +552,34 @@ function refreshAll() {
   renderHero();
   renderAccounts();
   renderTransactions();
+  renderHomeExtras();
+}
+
+/* ---------- Seksyen tambahan home: Tabung + Spending Summary ---------- */
+const tabungGoals = [['jar', 'Simpanan Raya', 2000], ['deposit', 'Baju Hubby', 500], ['summit', 'Umrah Fund', 12000], ['coin', 'Kereta Baru', 50000]];
+function renderHomeExtras() {
+  $('#tabungRow').innerHTML = tabungGoals.map(([ic, name, target]) => `
+    <article class="goal-card">
+      <span class="g-ic">${icon(ic)}</span>
+      <b>${esc(name)}</b>
+      <span class="g-amt">${rm(0)}</span>
+      <span class="g-bar"><i style="width:3%"></i></span>
+      <span class="g-sub">dari ${rm(target)}</span>
+    </article>`).join('');
+
+  const u = current();
+  const out = (u ? u.tx : []).filter(t => t.amount < 0);
+  const total = out.reduce((s, t) => s - t.amount, 0);
+  const top = out.slice().sort((a, b) => a.amount - b.amount).slice(0, 3);
+  const rows = top.length
+    ? top.map(t => {
+        const [head, sub] = esc(t.text).split('\n');
+        return `<div class="sum-row"><span class="s-ic">${icon('transfer')}</span><span class="s-txt">${head}<small>${sub || ''}</small></span><span class="s-amt">${rm(t.amount)}</span></div>`;
+      }).join('')
+    : `<p class="s-empty">Belum ada perbelanjaan lagi.</p>`;
+  $('#spendCard').innerHTML = `
+    <div class="sum-top"><span>Total monthly spending</span><b>${rm(total)}</b></div>
+    <h3>Top Expenses</h3>${rows}`;
 }
 
 /* ---------- Tarik untuk refresh (homepage) ---------- */
