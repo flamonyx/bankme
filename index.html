@@ -14,20 +14,6 @@
   <link rel="icon" type="image/png" href="logo.png">
   <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
-  <script>
-    /* iOS Add-to-Home-Screen: isi TEPAT tinggi paparan sebenar (window.innerHeight)
-       supaya tab bar tak terapung (ruang kosong) dan tak terpotong (keluar skrin).
-       Hanya aktif di PWA iOS; Android & pelayar biasa tak tersentuh. */
-    (function () {
-      if (navigator.standalone !== true) return;
-      var root = document.documentElement;
-      function fit() { root.style.setProperty('--app-h', window.innerHeight + 'px'); }
-      fit();
-      addEventListener('resize', fit);
-      addEventListener('pageshow', fit);
-      addEventListener('orientationchange', function () { setTimeout(fit, 300); });
-    })();
-  </script>
 </head>
 <body>
 
