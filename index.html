@@ -15,20 +15,17 @@
   <link rel="preload" href="fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script>
-    /* iOS (Add to Home Screen): viewport dikira pendek setinggi status bar, jadi tab bar
-       terapung dengan ruang kosong di bawah. Ukur skrin sebenar dan isi penuh.
-       Android & pelayar biasa tak terjejas (navigator.standalone hanya wujud di iOS). */
+    /* iOS Add-to-Home-Screen: isi TEPAT tinggi paparan sebenar (window.innerHeight)
+       supaya tab bar tak terapung (ruang kosong) dan tak terpotong (keluar skrin).
+       Hanya aktif di PWA iOS; Android & pelayar biasa tak tersentuh. */
     (function () {
       if (navigator.standalone !== true) return;
       var root = document.documentElement;
-      function fit() {
-        var land = innerWidth > innerHeight;
-        var full = land ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
-        root.style.setProperty('--app-h', Math.max(full, innerHeight) + 'px');
-      }
+      function fit() { root.style.setProperty('--app-h', window.innerHeight + 'px'); }
       fit();
       addEventListener('resize', fit);
-      addEventListener('orientationchange', function () { setTimeout(fit, 250); });
+      addEventListener('pageshow', fit);
+      addEventListener('orientationchange', function () { setTimeout(fit, 300); });
     })();
   </script>
 </head>
