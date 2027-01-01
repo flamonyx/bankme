@@ -218,23 +218,48 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
 .toast { position: absolute; z-index: 25; left: 24px; right: 24px; bottom: 118px; padding: 12px 16px; border-radius: 10px; background: #15171c; color: #fff; font-size: 13px; text-align: center; opacity: 0; transform: translateY(12px); transition: .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: none; }
 
-/* Pada telefon sebenar: penuh skrin, tanpa bingkai */
+/* Pada telefon sebenar: penuh skrin, tanpa bingkai. Sesuai untuk SEMUA saiz iPhone. */
 @media (max-width: 480px) {
   :root {
     --top: env(safe-area-inset-top, 0px);
+    --bot: env(safe-area-inset-bottom, 0px);
     --bar-h: calc(64px + env(safe-area-inset-bottom, 0px));   /* ikon + kawasan home indicator */
   }
-  /* Latar html/body GELAP (sama warna tab bar). Kalau iOS tinggalkan sliver kecik di bawah
-     (iPhone 13 kadang begitu), ia nampak sambungan tab bar — bukan jalur putih. */
-  html, body { background: var(--bar); overscroll-behavior: none; }
-  /* Semua lapisan utama dipaku terus ke viewport SEBENAR (inset: 0), bukan ikut .phone.
-     Terbukti berfungsi untuk iPhone 14 Pro — tab bar di dasar visible viewport. */
-  .phone  { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; background: var(--surface); border-radius: 0; box-shadow: none; }
-  .screen { position: fixed; }     /* kandungan regang penuh ke dasar skrin */
-  .sheet  { position: fixed; }     /* overlay & bottom-sheet sampai dasar sebenar */
-  /* Tab bar: sentiasa di dasar skrin. Box-shadow gelap di bawah = jaring keselamatan iPhone 13. */
-  .tabbar { position: fixed; box-shadow: 0 60px 0 60px var(--bar); }
-  /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu, kekalkan latar sahaja */
+  html, body {
+    /* Regang penuh ke dasar skrin sebenar pada iOS PWA */
+    width: 100vw; height: 100vh; height: 100dvh;
+    background: var(--surface); overscroll-behavior: none;
+    margin: 0; padding: 0;
+    display: block; place-items: unset;   /* buang grid-center dari rule asas */
+  }
+  /* Semua lapisan utama dipaku terus ke viewport SEBENAR — guna unit dvh, bukan `inset`,
+     sebab iOS mod Home Screen kadang tak treat `bottom: 0` sebagai dasar skrin sebenar.
+     dvh (dynamic viewport height) = tinggi visible viewport betul, merangkumi safe-area. */
+  .phone {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh; height: 100dvh;
+    background: var(--surface); border-radius: 0; box-shadow: none;
+    overflow: hidden;
+  }
+  .screen {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh; height: 100dvh;
+    inset: auto;   /* elak `inset: 0` base-rule tindih top/left kita */
+  }
+  .sheet {
+    position: fixed; top: 0; left: 0;
+    width: 100vw; height: 100vh; height: 100dvh;
+    inset: auto;
+  }
+  /* Tab bar: sentiasa di dasar skrin, latar gelap regang sampai home indicator */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto;
+    width: 100vw;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--bar);
+  }
+  /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu */
   .statusbar, .statusbar.solid, .statusbar.solid.on-home { padding: 0; background: transparent; }
   .statusbar > * { display: none; }
   .home-indicator { display: none; }
