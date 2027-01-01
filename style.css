@@ -230,10 +230,10 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
   /* Semua lapisan utama dipaku terus ke viewport SEBENAR (inset: 0), bukan ikut .phone.
      Terbukti berfungsi untuk iPhone 14 Pro — tab bar di dasar visible viewport. */
   .phone  { position: fixed; top: 0; right: 0; bottom: 0; left: 0; width: auto; height: auto; background: var(--surface); border-radius: 0; box-shadow: none; }
-  .screen { position: fixed; }     /* kandungan regang penuh ke dasar skrin */
-  .sheet  { position: fixed; }     /* overlay & bottom-sheet sampai dasar sebenar */
-  /* Tab bar: sentiasa di dasar skrin. Box-shadow gelap di bawah = jaring keselamatan iPhone 13. */
-  .tabbar { position: fixed; box-shadow: 0 60px 0 60px var(--bar); }
+  .screen { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+  .sheet  { position: fixed; top: 0; right: 0; bottom: 0; left: 0; }
+  /* Tab bar: eksplisit paku ke dasar viewport, tiada bayang. */
+  .tabbar { position: fixed; top: auto; right: 0; bottom: 0; left: 0; }
   /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu, kekalkan latar sahaja */
   .statusbar, .statusbar.solid, .statusbar.solid.on-home { padding: 0; background: transparent; }
   .statusbar > * { display: none; }
