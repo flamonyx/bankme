@@ -228,9 +228,11 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
   html, body {
     /* Regang penuh ke dasar skrin sebenar pada iOS PWA */
     width: 100vw; height: 100vh; height: 100dvh;
-    background: var(--surface); overscroll-behavior: none;
+    /* Latar gelap sama warna dengan tab bar — kalau iOS tinggalkan sliver kecik di bawah
+       (iPhone 13 kadang buat begitu), ia nampak macam sambungan tab bar, bukan jalur putih. */
+    background: var(--bar); overscroll-behavior: none;
     margin: 0; padding: 0;
-    display: block; place-items: unset;   /* buang grid-center dari rule asas */
+    display: block; place-items: unset;
   }
   /* Semua lapisan utama dipaku terus ke viewport SEBENAR — guna unit dvh, bukan `inset`,
      sebab iOS mod Home Screen kadang tak treat `bottom: 0` sebagai dasar skrin sebenar.
@@ -251,13 +253,15 @@ button, select { font: inherit; color: inherit; background: none; border: 0; pad
     width: 100vw; height: 100vh; height: 100dvh;
     inset: auto;
   }
-  /* Tab bar: sentiasa di dasar skrin, latar gelap regang sampai home indicator */
+  /* Tab bar: sentiasa di dasar skrin, latar gelap regang sampai home indicator.
+     Box-shadow gelap di bawah = jaring keselamatan kalau iOS 13 tinggalkan sliver. */
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto;
     width: 100vw;
     height: calc(64px + env(safe-area-inset-bottom, 0px));
     padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--bar);
+    box-shadow: 0 60px 0 60px var(--bar);
   }
   /* Telefon dah ada status bar sendiri: sorok jam/wifi/bateri palsu */
   .statusbar, .statusbar.solid, .statusbar.solid.on-home { padding: 0; background: transparent; }
